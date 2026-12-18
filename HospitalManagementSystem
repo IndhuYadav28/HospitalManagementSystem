@@ -1,0 +1,192 @@
+package ind9;
+
+import java.util.HashMap;
+import java.util.InputMismatchException;
+import java.util.Map;
+import java.util.Scanner;
+
+// Custom Exception for duplicate patient ID
+class DuplicatePatientException extends Exception {
+	public DuplicatePatientException(String message) {
+        super(message);
+    }
+}
+
+// Custom Exception for patient not found
+class PatientNotFoundException extends Exception {
+   public PatientNotFoundException(String message) {
+        super(message);
+    }
+}
+
+// Patient Class
+class Patient {
+    int patientId;
+    String name;
+    int age;
+    String disease;
+
+    //this refers to current object
+    Patient(int patientId, String name, int age, String disease) {
+        this.patientId = patientId; 
+        this.name = name;
+        this.age = age;
+        this.disease = disease;
+    }
+
+    void display() {
+        System.out.println("Patient ID: " + patientId);
+        System.out.println("Patient Name: " + name);
+        System.out.println("Age: " + age);
+        System.out.println("Disease: " + disease);
+        System.out.println("------------------------");
+    }
+}
+
+// Main Class
+public class HospitalManagementSystem {
+
+    // HashMap to store multiple patient records // Stores patient records in key-value pairs 
+    static HashMap<Integer, Patient> patients = new HashMap<>();
+
+    static Scanner sc = new Scanner(System.in);
+
+    // Register Patient
+    static void addPatient() throws DuplicatePatientException {
+
+        System.out.print("Enter Patient ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        if (patients.containsKey(id)) {
+            throw new DuplicatePatientException(
+                    "Patient ID Already Exists!");
+        }
+
+        System.out.print("Enter Patient Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Patient Age: ");
+        int age = sc.nextInt();
+        sc.nextLine();
+
+        System.out.print("Enter Disease: ");
+        String disease = sc.nextLine();
+
+        Patient p = new Patient(id, name, age, disease);
+
+        patients.put(id, p);
+
+        System.out.println("Patient Registered Successfully!");
+    }
+
+    // Display All Patients
+    static void displayPatients() {
+
+        if (patients.isEmpty()) {
+            System.out.println("No Patients Registered!");
+            return;
+        }
+
+        for (Map.Entry<Integer, Patient> entry :
+                patients.entrySet()) {
+
+            entry.getValue().display();
+        }
+    }
+
+    // Search Patient
+    static void searchPatient() throws PatientNotFoundException {
+
+        System.out.print("Enter Patient ID: ");
+        int id = sc.nextInt();
+
+        if (!patients.containsKey(id)) {
+            throw new PatientNotFoundException(
+                    "Patient Not Found!");
+        }
+
+        patients.get(id).display();
+    }
+
+    // Delete Patient
+    static void deletePatient() throws PatientNotFoundException {
+
+        System.out.print("Enter Patient ID: ");
+        int id = sc.nextInt();
+
+        if (!patients.containsKey(id)) {
+            throw new PatientNotFoundException(
+                    "Patient Not Found!");
+        }
+
+        patients.remove(id);
+
+        System.out.println("Patient Deleted Successfully!");
+    }
+
+    // Main Method
+    public static void main(String[] args) {
+
+        int choice = 0;
+
+        do {
+            try {
+
+                System.out.println("\n===== HOSPITAL MANAGEMENT SYSTEM =====");
+                System.out.println("1. Register Patient");
+                System.out.println("2. Display All Patients");
+                System.out.println("3. Search Patient");
+                System.out.println("4. Delete Patient");
+                System.out.println("5. Exit");
+
+                System.out.print("Enter Choice: ");
+                choice = sc.nextInt();
+
+                switch (choice) {
+
+                    case 1:
+                        addPatient();
+                        break;
+
+                    case 2:
+                        displayPatients();
+                        break;
+
+                    case 3:
+                        searchPatient();
+                        break;
+
+                    case 4:
+                        deletePatient();
+                        break;
+
+                    case 5:
+                        System.out.println("Thank You!");
+                        break;
+
+                    default:
+                        System.out.println("Invalid Choice!");
+                }
+
+            } catch (DuplicatePatientException |
+                     PatientNotFoundException e) {
+
+                System.out.println("Error: " + e.getMessage());
+
+            } catch (InputMismatchException e) {
+
+                System.out.println("Please Enter Valid Input!");
+                sc.nextLine();
+
+            } catch (Exception e) {
+
+                System.out.println("Error: " + e.getMessage());
+                sc.nextLine();
+            }
+
+        } while (choice != 5);
+
+        sc.close();
+    }
+}
